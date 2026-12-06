@@ -1,0 +1,183 @@
+{
+ "city": "Sète",
+ "tile": "0756-6257",
+ "acquisition": [
+  "2021-05-27Z",
+  "2021-05-28Z"
+ ],
+ "points": 22521130,
+ "corners": [
+  [
+   3.6910538171662646,
+   43.4099119667323
+  ],
+  [
+   3.7033934168261378,
+   43.40983253114214
+  ],
+  [
+   3.703283510755202,
+   43.4008365053072
+  ],
+  [
+   3.690945838974063,
+   43.40091592795351
+  ]
+ ],
+ "town_hall": [
+  3.695771015697819,
+  43.402000625233356
+ ],
+ "f1": {
+  "ground": 0.8363,
+  "building": 0.905,
+  "vegetation": 0.5768,
+  "other": 0.3204
+ },
+ "f1_ci95": {
+  "ground": [
+   0.7763,
+   0.8847
+  ],
+  "building": [
+   0.8905,
+   0.9178
+  ],
+  "vegetation": [
+   0.5147,
+   0.6244
+  ],
+  "other": [
+   0.2333,
+   0.4222
+  ]
+ },
+ "thresholds": {
+  "ground": 0.95,
+  "building": 0.85,
+  "vegetation": 0.85
+ },
+ "shuffled_f1": {
+  "ground": 0.8363,
+  "building": 0.8681,
+  "vegetation": 0.0001,
+  "other": 0.0
+ },
+ "importance": {
+  "height_above_ground": 0.2648,
+  "planarity": 0.1109,
+  "linearity": 0.0863,
+  "scattering": 0.2622,
+  "verticality": 0.1351,
+  "return_number": 0.0073,
+  "number_of_returns": 0.0336,
+  "intensity": 0.0998
+ },
+ "flood": {
+  "mine": {
+   "buildings": 286,
+   "below_+0.5m": {
+    "n": 26,
+    "fraction": 0.0909,
+    "post_hoc_under_half_ign_building_points": 25,
+    "post_hoc_those_with_no_ign_building_point": 25,
+    "post_hoc_their_majority_ign_class": {
+     "1": 22,
+     "2": 3
+    },
+    "post_hoc_those_next_to_water": 15,
+    "post_hoc_next_to_water_majority_ign_class": {
+     "1": 15
+    }
+   },
+   "below_+1.0m": {
+    "n": 42,
+    "fraction": 0.1469,
+    "post_hoc_under_half_ign_building_points": 41,
+    "post_hoc_those_with_no_ign_building_point": 41,
+    "post_hoc_their_majority_ign_class": {
+     "1": 37,
+     "2": 3,
+     "17": 1
+    },
+    "post_hoc_those_next_to_water": 18,
+    "post_hoc_next_to_water_majority_ign_class": {
+     "1": 17,
+     "17": 1
+    }
+   },
+   "foot_median_m": 2.02
+  },
+  "ign": {
+   "buildings": 175,
+   "below_+0.5m": {
+    "n": 1,
+    "fraction": 0.0057,
+    "post_hoc_under_half_ign_building_points": 0,
+    "post_hoc_those_with_no_ign_building_point": 0,
+    "post_hoc_their_majority_ign_class": {},
+    "post_hoc_those_next_to_water": 0,
+    "post_hoc_next_to_water_majority_ign_class": {}
+   },
+   "below_+1.0m": {
+    "n": 2,
+    "fraction": 0.0114,
+    "post_hoc_under_half_ign_building_points": 0,
+    "post_hoc_those_with_no_ign_building_point": 0,
+    "post_hoc_their_majority_ign_class": {},
+    "post_hoc_those_next_to_water": 0,
+    "post_hoc_next_to_water_majority_ign_class": {}
+   },
+   "foot_median_m": 5.65
+  }
+ },
+ "cloud": {
+  "points": 450000,
+  "side_m": 400,
+  "outline": [
+   [
+    3.6932899992269532,
+    43.40090094581138
+   ],
+   [
+    3.6982250694440775,
+    43.400869238599036
+   ],
+   [
+    3.698268711609092,
+    43.404467643844825
+   ],
+   [
+    3.6933333329600035,
+    43.40449935312406
+   ]
+  ],
+  "colors": [
+   [
+    200,
+    176,
+    137
+   ],
+   [
+    226,
+    114,
+    91
+   ],
+   [
+    95,
+    191,
+    122
+   ],
+   [
+    111,
+    168,
+    220
+   ],
+   [
+    150,
+    156,
+    166
+   ]
+  ]
+ }
+}

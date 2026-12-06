@@ -55,9 +55,10 @@ def buildings(is_bld, row, col, z, ign, terrain, shape):
     keep = keep[keep > 0]
     # median roof z per building from its points
     pl = lab[row[is_bld], col[is_bld]]
-    zb, ib = z[is_bld], ign[is_bld] == 6
+    zb, cb = z[is_bld], ign[is_bld]
     order = np.argsort(pl, kind="stable")
-    pl, zb, ib = pl[order], zb[order], ib[order]
+    pl, zb, cb = pl[order], zb[order], cb[order]
+    ib = cb == 6
     starts = np.searchsorted(pl, keep)
     ends = np.searchsorted(pl, keep, side="right")
     objs = ndimage.find_objects(lab)
@@ -75,6 +76,7 @@ def buildings(is_bld, row, col, z, ign, terrain, shape):
         out.append({"id": int(b), "area_m2": int(area[b]), "foot_m": round(foot, 3),
                     "roof_m": round(float(np.median(zb[s:e])) - foot, 2),
                     "ign_building_share": round(float(ib[s:e].mean()), 3),
+                    "ign_majority_class": int(np.bincount(cb[s:e]).argmax()),
                     "ring_water_share": round(float(water[r0:r1, c0:c1][ring].mean()), 3)})
     return lab, out
 
@@ -83,10 +85,19 @@ def summary(rows):
     foot = np.array([r["foot_m"] for r in rows])
     share = np.array([r["ign_building_share"] for r in rows])
     wet = np.array([r["ring_water_share"] for r in rows]) >= 0.25
+    maj = np.array([r["ign_majority_class"] for r in rows])
+
+    def majority(k):
+        v, c = np.unique(maj[k], return_counts=True)
+        return {str(int(a)): int(b) for a, b in zip(v, c)}
+
     return {"buildings": len(rows),
             **{f"below_{lv:+.1f}m": {"n": int((foot < lv).sum()), "fraction": round(float((foot < lv).mean()), 4),
                                      "post_hoc_under_half_ign_building_points": int(((foot < lv) & (share < 0.5)).sum()),
-                                     "post_hoc_those_next_to_water": int(((foot < lv) & (share < 0.5) & wet).sum())}
+                                     "post_hoc_those_with_no_ign_building_point": int(((foot < lv) & (share == 0)).sum()),
+                                     "post_hoc_their_majority_ign_class": majority((foot < lv) & (share < 0.5)),
+                                     "post_hoc_those_next_to_water": int(((foot < lv) & (share < 0.5) & wet).sum()),
+                                     "post_hoc_next_to_water_majority_ign_class": majority((foot < lv) & (share < 0.5) & wet)}
                for lv in LEVELS},
             "foot_median_m": round(float(np.median(foot)), 2)}
 

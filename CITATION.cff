@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Lidar Point Cloud Classification"
-abstract: "An open pipeline that classifies IGN LiDAR HD point clouds into ground, buildings and vegetation, checks the result against IGN's own classification under a preregistered protocol, and estimates how many buildings in central Sète stand on ground below a given water level."
+abstract: "An open pipeline that classifies IGN LiDAR HD point clouds into ground, buildings and vegetation, compares the result with IGN's own classification following a preregistered protocol (the blind-review counter-test is still pending), and estimates how many buildings in central Sète stand on ground below a given water level."
 type: software
 authors:
   - family-names: "Quintero Fonseca"

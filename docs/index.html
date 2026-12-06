@@ -155,11 +155,12 @@ const T = {
   ign69:"above IGN69",whose:"Buildings drawn from",bMine:"My classification",bIgn:"IGN's",
   sMine:"of my {n} buildings below this level",sIgn:"of IGN's {n} buildings below this level",
   bTitle:"Why the two answers differ",
-  boats:"Below +1.0 m my classification finds {m} buildings and IGN's finds {i}. Of my {m}, {b} are objects IGN leaves unclassified. {w} of them stand next to water in the canals and the port, most likely moored boats; the other {l} stand on low ground on land and are not identified here. My model calls all of them buildings. Swapping only the ground models moves the answer by a few points; swapping who draws the buildings moves it more than tenfold.",
+  boats:"Below +1.0 m my classification finds {m} buildings and IGN's finds {i}. Checked after seeing this result: {b} of my {m} contain no point that IGN classes as building, and {u} of them are mostly points IGN leaves unclassified. {w} have water around them and look like moored boats; the other {l} are not identified here. Swapping only the ground models changes the counts by 0 to 11 buildings; swapping who draws the buildings changes them by 20 or more.",
+  na:"n/a",
   aTitle:"How close to IGN",aLede:"Agreement with IGN's classification on 50 held-out cells of 100 by 100 m. Dots are F1 with a 95 % interval; the gold tick is the target set before computing.",
   cls:"Class",f1:"F1",ci:"95 % interval",tgt:"Target",shuf:"Shuffled labels",
   g:"Ground",b:"Building",v:"Vegetation",
-  verdict:"Buildings meet the target. Ground falls short because my model, like most ground filters, calls the water ground. Vegetation falls short on the line between trees and roofs. With shuffled training labels the building score only drops to {s}, so most of it comes from the ground filter, not from the random forest.",
+  verdict:"Buildings meet the target, but a forest trained on shuffled labels still scores {s} and passes too: most of the building score comes from the ground filter and from half the block being roofs. Ground falls short, and water taken for ground is its largest single cause. Vegetation falls short on the line between trees and roofs, and its score is somewhat inflated because height above ground is one of my features. A blind review of the disagreements is still pending.",
   cloudT:"Point cloud at the town hall, {s} by {s} m",
   cloudH:"{n} returns, coloured like the map, with the water plane at the chosen level. Drag to rotate, scroll to zoom.",
   pop:"Ground at foot <b>{f} m</b><br>Roof <b>{r} m</b> above it<br>Footprint {a} m²<br>IGN calls {s} % of its points building",
@@ -172,11 +173,12 @@ const T = {
   ign69:"sobre IGN69",whose:"Edificios tomados de",bMine:"Mi clasificación",bIgn:"La de IGN",
   sMine:"de mis {n} edificios bajo este nivel",sIgn:"de los {n} edificios de IGN bajo este nivel",
   bTitle:"Por qué difieren las dos respuestas",
-  boats:"Bajo +1,0 m mi clasificación encuentra {m} edificios y la de IGN {i}. De mis {m}, {b} son objetos que IGN deja sin clasificar. {w} están junto al agua en los canales y el puerto, muy probablemente barcos amarrados; los otros {l} están en suelo bajo en tierra y aquí no se identifican. Mi modelo los llama edificios a todos. Intercambiar solo los modelos de suelo mueve la respuesta unos pocos puntos; intercambiar quién dibuja los edificios la mueve más de diez veces.",
+  boats:"Bajo +1,0 m mi clasificación encuentra {m} edificios y la de IGN {i}. Revisado después de ver este resultado: {b} de mis {m} no tienen ningún punto que IGN clasifique como edificio, y {u} de ellos son sobre todo puntos que IGN deja sin clasificar. {w} tienen agua alrededor y parecen barcos amarrados; los otros {l} no se identifican aquí. Intercambiar solo los modelos de suelo cambia los conteos entre 0 y 11 edificios; intercambiar quién dibuja los edificios los cambia en 20 o más.",
+  na:"n. a.",
   aTitle:"Qué tan cerca de IGN",aLede:"Acuerdo con la clasificación de IGN en 50 celdas reservadas de 100 por 100 m. Los puntos son F1 con intervalo del 95 %; la marca dorada es la meta fijada antes de calcular.",
   cls:"Clase",f1:"F1",ci:"Intervalo 95 %",tgt:"Meta",shuf:"Etiquetas barajadas",
   g:"Suelo",b:"Edificio",v:"Vegetación",
-  verdict:"Los edificios cumplen la meta. El suelo no, porque mi modelo, como la mayoría de los filtros de suelo, llama suelo al agua. La vegetación tampoco, por la frontera entre árboles y techos. Con etiquetas de entrenamiento barajadas el puntaje de edificio solo baja a {s}, así que casi todo viene del filtro de suelo, no del bosque aleatorio.",
+  verdict:"Los edificios cumplen la meta, pero un bosque entrenado con etiquetas barajadas aún saca {s} y también pasa: casi todo el puntaje de edificio viene del filtro de suelo y de que medio bloque son techos. El suelo no llega a la meta, y el agua tomada por suelo es su mayor causa individual. La vegetación tampoco, por la frontera entre árboles y techos, y su puntaje está algo inflado porque la altura sobre el suelo es una de mis variables. Falta la revisión ciega de los desacuerdos.",
   cloudT:"Nube de puntos en la alcaldía, {s} por {s} m",
   cloudH:"{n} retornos, coloreados como el mapa, con el plano de agua en el nivel elegido. Arrastra para girar, rueda para acercar.",
   pop:"Suelo al pie <b>{f} m</b><br>Techo <b>{r} m</b> por encima<br>Huella {a} m²<br>IGN llama edificio al {s} % de sus puntos",
@@ -236,12 +238,13 @@ function renderText(){
   keys();
   if (!S) return;
   document.getElementById("lede").textContent = t("lede", {r: num(S.points / 1e6, 1)});
-  const F = S.flood.mine["below_+1.0m"], b = F.post_hoc_under_half_ign_building_points, w = F.post_hoc_those_next_to_water;
-  document.getElementById("boats").textContent = t("boats", {m: F.n, i: S.flood.ign["below_+1.0m"].n, b, w, l: b - w});
+  const F = S.flood.mine["below_+1.0m"], b = F.post_hoc_those_with_no_ign_building_point, w = F.post_hoc_those_next_to_water;
+  document.getElementById("boats").textContent = t("boats", {m: F.n, i: S.flood.ign["below_+1.0m"].n, b, w, l: b - w,
+    u: F.post_hoc_their_majority_ign_class["1"]});
   f1Chart();
   document.getElementById("tbl").innerHTML = `<tr><th>${t("cls")}</th><th>${t("f1")}</th><th>${t("ci")}</th><th>${t("tgt")}</th><th>${t("shuf")}</th></tr>` +
     [["ground", "g"], ["building", "b"], ["vegetation", "v"]].map(([k, lab]) =>
-      `<tr><td>${t(lab)}</td><td>${num(S.f1[k], 2)}</td><td>${num(S.f1_ci95[k][0], 2)} – ${num(S.f1_ci95[k][1], 2)}</td><td>${num(S.thresholds[k], 2)}</td><td>${num(S.shuffled_f1[k], 2)}</td></tr>`).join("");
+      `<tr><td>${t(lab)}</td><td>${num(S.f1[k], 2)}</td><td>${num(S.f1_ci95[k][0], 2)} – ${num(S.f1_ci95[k][1], 2)}</td><td>${num(S.thresholds[k], 2)}</td><td>${k === "ground" ? t("na") : num(S.shuffled_f1[k], 2)}</td></tr>`).join("");
   document.getElementById("verdict").textContent = t("verdict", {s: num(S.shuffled_f1.building, 2)});
   document.getElementById("credits").innerHTML = t("credits");
   document.getElementById("cloudTitle").textContent = t("cloudT", {s: S.cloud.side_m});

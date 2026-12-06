@@ -179,5 +179,46 @@
     166
    ]
   ]
+ },
+ "version2": {
+  "f1": {
+   "ground": 0.8633,
+   "building": 0.9051,
+   "vegetation": 0.5768,
+   "other": 0.531
+  },
+  "f1_ci95": {
+   "ground": [
+    0.8111,
+    0.9016
+   ],
+   "building": [
+    0.8906,
+    0.9179
+   ],
+   "vegetation": [
+    0.5147,
+    0.6244
+   ],
+   "other": [
+    0.3883,
+    0.6672
+   ]
+  },
+  "water": {
+   "cells": 31556,
+   "points": 345384,
+   "of_which_ign_water": 342875,
+   "of_which_ign_ground": 1407
+  },
+  "boats": {
+   "n": 9,
+   "holding_any_ign_building_point": 0
+  },
+  "flood": {
+   "below_+0.5m": 17,
+   "below_+1.0m": 33
+  },
+  "buildings": 277
  }
 }

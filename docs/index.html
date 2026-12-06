@@ -107,7 +107,7 @@ svg text{fill:var(--muted);font:11px var(--body)}
   <div>
     <p class="label" data-i18n="mapL">Colour the city by</p>
     <div class="chips" id="modes">
-      <button class="chip" data-mode="mine" aria-pressed="true" data-i18n="mine">My classes</button>
+      <button class="chip" data-mode="mine" aria-pressed="true" data-i18n="mine">Open classifier</button>
       <button class="chip" data-mode="ign" aria-pressed="false" data-i18n="ign">IGN classes</button>
       <button class="chip" data-mode="diff" aria-pressed="false" data-i18n="diff">Where they differ</button>
       <button class="chip" data-mode="none" aria-pressed="false" data-i18n="photo">Satellite only</button>
@@ -122,13 +122,14 @@ svg text{fill:var(--muted);font:11px var(--body)}
     <div class="ticks"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0 m</span></div>
     <p class="label" style="margin-top:12px" data-i18n="whose">Buildings drawn from</p>
     <div class="toggle" role="group" aria-label="Buildings">
-      <button data-bld="mine" aria-pressed="true" data-i18n="bMine">My classification</button><button data-bld="ign" aria-pressed="false" data-i18n="bIgn">IGN's</button>
+      <button data-bld="mine" aria-pressed="true" data-i18n="bMine">Open classifier</button><button data-bld="ign" aria-pressed="false" data-i18n="bIgn">IGN's</button>
     </div>
     <div class="stats" id="stats"></div>
   </section>
   <div class="card">
     <h2 data-i18n="bTitle">Why the two answers differ</h2>
     <p class="note" id="boats"></p>
+    <p class="note" id="boats2"></p>
   </div>
   <div class="card">
     <h2 data-i18n="aTitle">How close to IGN</h2>
@@ -149,36 +150,40 @@ svg text{fill:var(--muted);font:11px var(--body)}
 const T = {
  en:{dark:"Dark",light:"Light",title:"Sète, point by point",sub:"Airborne lidar, IGN LiDAR HD, Occitanie, France",
   lede:"{r} million laser returns over one square kilometre of Sète, sorted into ground, buildings and vegetation by an open pipeline, checked against the French mapping agency's own classification, and used to ask which buildings stand on ground the sea could reach.",
-  mapL:"Colour the city by",mine:"My classes",ign:"IGN classes",diff:"Where they differ",photo:"Satellite only",
+  mapL:"Colour the city by",mine:"Open classifier",ign:"IGN classes",diff:"Where they differ",photo:"Satellite only",
   k0:"Ground",k1:"Building",k2:"Vegetation",k3:"Water and other",k4:"Noise",kd:"Classes differ",
   fTitle:"Raise the water",fLede:"A building rises in blue on the map when the ground at its foot sits below the water level. Heights are metres above IGN69, close to mean sea level on this coast. Click a footprint for its numbers.",
-  ign69:"above IGN69",whose:"Buildings drawn from",bMine:"My classification",bIgn:"IGN's",
-  sMine:"of my {n} buildings below this level",sIgn:"of IGN's {n} buildings below this level",
+  ign69:"above IGN69",whose:"Buildings drawn from",bMine:"Open classifier",bIgn:"IGN",
+  sMine:"of the open classifier's {n} buildings below this level",sIgn:"of IGN's {n} buildings below this level",
   bTitle:"Why the two answers differ",
-  boats:"Below +1.0 m my classification finds {m} buildings and IGN's finds {i}. Checked after seeing this result: {b} of my {m} contain no point that IGN classes as building, and {u} of them are mostly points IGN leaves unclassified. {w} have water around them and look like moored boats; the other {l} are not identified here. Swapping only the ground models changes the counts by 0 to 11 buildings; swapping who draws the buildings changes them by 20 or more.",
+  boats:"Below +1.0 m the open classifier finds {m} buildings and IGN's classification {i}. Checked after seeing this result: {b} of those {m} contain no point that IGN classes as building, and {u} of them are mostly points IGN leaves unclassified. {w} have water around them and look like moored boats; the other {l} are not identified here. Swapping only the ground models changes the counts by 0 to 11 buildings; swapping who draws the buildings changes them by 20 or more.",
+  boats2:"Version 2, written down after this result and before computing it, adds two new rules. Low ground with few or weak returns becomes water, with thresholds chosen on a neighbouring tile; a small, low building with water around it is set aside as a candidate boat. It takes {w} points away from ground, {wi} of them IGN water, and sets aside {n} objects, none holding an IGN building point. Below +1.0 m the count goes from {m1} to {m2} buildings, against IGN's {i}: the water rule finds only part of the water, so it misses other objects next to water. The map shows version 1.",
+  v2:"Version 2",
   na:"n/a",
   aTitle:"How close to IGN",aLede:"Agreement with IGN's classification on 50 held-out cells of 100 by 100 m. Dots are F1 with a 95 % interval; the gold tick is the target set before computing.",
   cls:"Class",f1:"F1",ci:"95 % interval",tgt:"Target",shuf:"Shuffled labels",
   g:"Ground",b:"Building",v:"Vegetation",
-  verdict:"Buildings meet the target, but a forest trained on shuffled labels still scores {s} and passes too: most of the building score comes from the ground filter and from half the block being roofs. Ground falls short, and water taken for ground is its largest single cause. Vegetation falls short on the line between trees and roofs, and its score is somewhat inflated because height above ground is one of my features. A blind review of the disagreements is still pending.",
+  verdict:"Buildings meet the target, but a forest trained on shuffled labels still scores {s} and passes too: most of the building score comes from the ground filter and from half the block being roofs. Ground falls short, and water taken for ground is its largest single cause. Vegetation falls short on the line between trees and roofs, and its score is somewhat inflated because height above ground is one of the features. A blind review of the disagreements is still pending.",
   cloudT:"Point cloud at the town hall, {s} by {s} m",
   cloudH:"{n} returns, coloured like the map, with the water plane at the chosen level. Drag to rotate, scroll to zoom.",
   pop:"Ground at foot <b>{f} m</b><br>Roof <b>{r} m</b> above it<br>Footprint {a} m²<br>IGN calls {s} % of its points building",
   credits:"Lidar: IGN LiDAR HD, tile 0756_6257, flown 27 and 28 May 2021, Licence Ouverte 2.0. Basemap: Esri World Imagery. <a href=\"https://github.com/linaq11/lidar-point-cloud-classification\">Code and method</a>, Lina María Quintero Fonseca."},
  es:{dark:"Oscuro",light:"Claro",title:"Sète, punto por punto",sub:"Lidar aéreo, IGN LiDAR HD, Occitania, Francia",
   lede:"{r} millones de retornos láser sobre un kilómetro cuadrado de Sète, separados en suelo, edificios y vegetación con un flujo abierto, comparados con la clasificación de la agencia cartográfica francesa y usados para preguntar qué edificios se apoyan en suelo que el mar podría alcanzar.",
-  mapL:"Colorear la ciudad por",mine:"Mis clases",ign:"Clases de IGN",diff:"Donde difieren",photo:"Solo satélite",
+  mapL:"Colorear la ciudad por",mine:"Clasificador abierto",ign:"Clases de IGN",diff:"Donde difieren",photo:"Solo satélite",
   k0:"Suelo",k1:"Edificio",k2:"Vegetación",k3:"Agua y otros",k4:"Ruido",kd:"Clases distintas",
   fTitle:"Sube el agua",fLede:"Un edificio se levanta en azul sobre el mapa cuando el suelo a su pie queda bajo el nivel del agua. Las alturas son metros sobre IGN69, cerca del nivel medio del mar en esta costa. Haz clic en una huella para ver sus cifras.",
-  ign69:"sobre IGN69",whose:"Edificios tomados de",bMine:"Mi clasificación",bIgn:"La de IGN",
-  sMine:"de mis {n} edificios bajo este nivel",sIgn:"de los {n} edificios de IGN bajo este nivel",
+  ign69:"sobre IGN69",whose:"Edificios tomados de",bMine:"Clasificador abierto",bIgn:"IGN",
+  sMine:"de los {n} edificios del clasificador abierto bajo este nivel",sIgn:"de los {n} edificios de IGN bajo este nivel",
   bTitle:"Por qué difieren las dos respuestas",
-  boats:"Bajo +1,0 m mi clasificación encuentra {m} edificios y la de IGN {i}. Revisado después de ver este resultado: {b} de mis {m} no tienen ningún punto que IGN clasifique como edificio, y {u} de ellos son sobre todo puntos que IGN deja sin clasificar. {w} tienen agua alrededor y parecen barcos amarrados; los otros {l} no se identifican aquí. Intercambiar solo los modelos de suelo cambia los conteos entre 0 y 11 edificios; intercambiar quién dibuja los edificios los cambia en 20 o más.",
+  boats:"Bajo +1,0 m el clasificador abierto encuentra {m} edificios y la clasificación de IGN {i}. Revisado después de ver este resultado: {b} de esos {m} no tienen ningún punto que IGN clasifique como edificio, y {u} de ellos son sobre todo puntos que IGN deja sin clasificar. {w} tienen agua alrededor y parecen barcos amarrados; los otros {l} no se identifican aquí. Intercambiar solo los modelos de suelo cambia los conteos entre 0 y 11 edificios; intercambiar quién dibuja los edificios los cambia en 20 o más.",
+  boats2:"La versión 2, escrita después de este resultado y antes de calcularla, agrega dos reglas nuevas. El suelo bajo con pocos retornos o retornos débiles pasa a ser agua, con umbrales escogidos en una tesela vecina; un edificio pequeño y bajo con agua alrededor se aparta como posible barco. Le quita {w} puntos al suelo, {wi} de ellos agua de IGN, y aparta {n} objetos, ninguno con puntos de edificio de IGN. Bajo +1,0 m el conteo pasa de {m1} a {m2} edificios, frente a {i} de IGN: la regla de agua encuentra solo parte del agua, así que se le escapan otros objetos junto al agua. El mapa muestra la versión 1.",
+  v2:"Versión 2",
   na:"n. a.",
   aTitle:"Qué tan cerca de IGN",aLede:"Acuerdo con la clasificación de IGN en 50 celdas reservadas de 100 por 100 m. Los puntos son F1 con intervalo del 95 %; la marca dorada es la meta fijada antes de calcular.",
   cls:"Clase",f1:"F1",ci:"Intervalo 95 %",tgt:"Meta",shuf:"Etiquetas barajadas",
   g:"Suelo",b:"Edificio",v:"Vegetación",
-  verdict:"Los edificios cumplen la meta, pero un bosque entrenado con etiquetas barajadas aún saca {s} y también pasa: casi todo el puntaje de edificio viene del filtro de suelo y de que medio bloque son techos. El suelo no llega a la meta, y el agua tomada por suelo es su mayor causa individual. La vegetación tampoco, por la frontera entre árboles y techos, y su puntaje está algo inflado porque la altura sobre el suelo es una de mis variables. Falta la revisión ciega de los desacuerdos.",
+  verdict:"Los edificios cumplen la meta, pero un bosque entrenado con etiquetas barajadas aún saca {s} y también pasa: casi todo el puntaje de edificio viene del filtro de suelo y de que medio bloque son techos. El suelo no llega a la meta, y el agua tomada por suelo es su mayor causa individual. La vegetación tampoco, por la frontera entre árboles y techos, y su puntaje está algo inflado porque la altura sobre el suelo es una de las variables. Falta la revisión ciega de los desacuerdos.",
   cloudT:"Nube de puntos en la alcaldía, {s} por {s} m",
   cloudH:"{n} retornos, coloreados como el mapa, con el plano de agua en el nivel elegido. Arrastra para girar, rueda para acercar.",
   pop:"Suelo al pie <b>{f} m</b><br>Techo <b>{r} m</b> por encima<br>Huella {a} m²<br>IGN llama edificio al {s} % de sus puntos",
@@ -241,10 +246,14 @@ function renderText(){
   const F = S.flood.mine["below_+1.0m"], b = F.post_hoc_those_with_no_ign_building_point, w = F.post_hoc_those_next_to_water;
   document.getElementById("boats").textContent = t("boats", {m: F.n, i: S.flood.ign["below_+1.0m"].n, b, w, l: b - w,
     u: F.post_hoc_their_majority_ign_class["1"]});
+  const V = S.version2;
+  document.getElementById("boats2").textContent = V ? t("boats2", {w: V.water.points.toLocaleString(loc()),
+    wi: V.water.of_which_ign_water.toLocaleString(loc()), n: V.boats.n, m1: F.n, m2: V.flood["below_+1.0m"],
+    i: S.flood.ign["below_+1.0m"].n}) : "";
   f1Chart();
-  document.getElementById("tbl").innerHTML = `<tr><th>${t("cls")}</th><th>${t("f1")}</th><th>${t("ci")}</th><th>${t("tgt")}</th><th>${t("shuf")}</th></tr>` +
+  document.getElementById("tbl").innerHTML = `<tr><th>${t("cls")}</th><th>${t("f1")}</th><th>${t("ci")}</th><th>${t("tgt")}</th><th>${t("shuf")}</th>${V ? `<th>${t("v2")}</th>` : ""}</tr>` +
     [["ground", "g"], ["building", "b"], ["vegetation", "v"]].map(([k, lab]) =>
-      `<tr><td>${t(lab)}</td><td>${num(S.f1[k], 2)}</td><td>${num(S.f1_ci95[k][0], 2)} – ${num(S.f1_ci95[k][1], 2)}</td><td>${num(S.thresholds[k], 2)}</td><td>${k === "ground" ? t("na") : num(S.shuffled_f1[k], 2)}</td></tr>`).join("");
+      `<tr><td>${t(lab)}</td><td>${num(S.f1[k], 2)}</td><td>${num(S.f1_ci95[k][0], 2)} – ${num(S.f1_ci95[k][1], 2)}</td><td>${num(S.thresholds[k], 2)}</td><td>${k === "ground" ? t("na") : num(S.shuffled_f1[k], 2)}</td>${V ? `<td>${num(V.f1[k], 2)}</td>` : ""}</tr>`).join("");
   document.getElementById("verdict").textContent = t("verdict", {s: num(S.shuffled_f1.building, 2)});
   document.getElementById("credits").innerHTML = t("credits");
   document.getElementById("cloudTitle").textContent = t("cloudT", {s: S.cloud.side_m});

@@ -45,3 +45,25 @@ This is computed after the classification, on the whole block, with the model's 
 3. **Ground at the foot.** The median of my ground model in a 2 m ring around the footprint.
 4. **Counter-calculation.** The same calculation with the IGN classes. The difference shows how much the answer depends on who classifies.
 5. **Stated limit.** This is static exposure to a water level. Waves, dikes and drainage are not modelled.
+
+## Addendum 3: water and boats (version 2 of the classification)
+
+Approved on 2026-12-05, after the version 1 results and the post-hoc flood diagnostics had been seen. Version 1 stays as reported; version 2 is reported next to it, never in its place.
+
+1. **Why.** In version 1 the ground filter takes water for ground, the largest single source of ground disagreement, and the flood question counted objects standing on water as buildings. Both are addressed with rules of my own. IGN classes still never enter as input on the Sète block.
+2. **Water.** On the 1 m grid of the ground filter, a cell holding at least one of my ground points is water when both hold:
+   - the median height of its ground points lies between -0.5 m and an upper limit U above IGN69;
+   - its number of ground points is below D times the median over all cells holding ground points, or the median intensity of its ground points is below I times the median intensity of all my ground points.
+
+   Water cells in connected regions (8-neighbour) smaller than 100 m² go back to ground. My ground points in water cells become "other". The ground model used for the flood question is not changed.
+3. **Calibration, on the neighbouring tile only.** U ∈ {0.3, 0.5, 0.7} m, D ∈ {0.25, 0.5, 0.75} and I ∈ {0.25, 0.5, 0.75} are chosen on tile LHD_FXX_0756_6258, which is not scored, as the combination with the highest point-level F1 of my water against IGN class 9, with the same noise and ground filters as on Sète. Ties go to the smaller U, then the smaller D, then the smaller I. The chosen values are written to a results file before the rule is applied to Sète, and are not changed afterwards.
+4. **Boats.** A building from Addendum 2 (a connected group of at least 20 m²) becomes "other", with all its points, when all three hold:
+   - at least 25 % of the cells of its 2 m ring are my water;
+   - its footprint is at most 400 m²;
+   - the median height of its points above its ground at the foot is at most 5 m.
+5. **Report.** The test cells, bootstrap and thresholds (0.95 / 0.85 / 0.85) are those of the main protocol. For version 1 and version 2 side by side:
+   - F1 per class with its 95 % interval;
+   - the confusion matrix;
+   - the flood counts of Addendum 2, version 2 counting the buildings left after the boat rule;
+   - the number of objects turned into boats, and how many of them hold any IGN building point. A boat rule that removes IGN buildings counts against it.
+6. **What it cannot do.** It does not identify the objects on land, and counter-test (b) is still pending.

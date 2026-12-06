@@ -44,9 +44,11 @@ LEVELS = (0.5, 1.0)
 MIN_AREA = 20
 
 
-def buildings(is_bld, row, col, z, ign, terrain, shape):
-    water = np.zeros(shape, bool)
-    water[row[ign == 9], col[ign == 9]] = True
+def buildings(is_bld, row, col, z, ign, terrain, shape, water=None):
+    """water: grid used for ring_water_share; IGN class 9 cells when not given (08_version2.py passes mine)."""
+    if water is None:
+        water = np.zeros(shape, bool)
+        water[row[ign == 9], col[ign == 9]] = True
     occ = np.zeros(shape, bool)
     occ[row[is_bld], col[is_bld]] = True
     lab, n = ndimage.label(occ, structure=np.ones((3, 3), bool))

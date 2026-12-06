@@ -100,6 +100,13 @@ def main() -> None:
         "flood": {k2: flood[k2] for k2 in ("mine", "ign")},
         "cloud": {"points": n, "side_m": WIN, "outline": outline, "colors": RGB.tolist()},
     }
+    v2_path = ROOT / "results" / "version2.json"                  # written by 08_version2.py (Addendum 3)
+    if v2_path.exists():
+        v2 = json.loads(v2_path.read_text(encoding="utf-8"))
+        summary["version2"] = {"f1": v2["version2"]["f1"], "f1_ci95": v2["version2"]["f1_ci95"], "water": v2["water"],
+                               "boats": {k2: v2["boats"][k2] for k2 in ("n", "holding_any_ign_building_point")},
+                               "flood": {k2: v2["version2"]["flood"][k2]["n"] for k2 in ("below_+0.5m", "below_+1.0m")},
+                               "buildings": v2["version2"]["flood"]["buildings"]}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
     for f in sorted(OUT.iterdir()):
         print(f"{f.name:28s} {f.stat().st_size / 1e6:7.2f} MB")

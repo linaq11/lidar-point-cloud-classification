@@ -1,0 +1,74 @@
+{
+ "rule": "PREREGISTRATION.md, Addendum 2",
+ "levels_m_ign69": [
+  0.5,
+  1.0
+ ],
+ "mine": {
+  "buildings": 286,
+  "below_+0.5m": {
+   "n": 26,
+   "fraction": 0.0909,
+   "post_hoc_under_half_ign_building_points": 25,
+   "post_hoc_those_next_to_water": 15
+  },
+  "below_+1.0m": {
+   "n": 42,
+   "fraction": 0.1469,
+   "post_hoc_under_half_ign_building_points": 41,
+   "post_hoc_those_next_to_water": 18
+  },
+  "foot_median_m": 2.02
+ },
+ "ign": {
+  "buildings": 175,
+  "below_+0.5m": {
+   "n": 1,
+   "fraction": 0.0057,
+   "post_hoc_under_half_ign_building_points": 0,
+   "post_hoc_those_next_to_water": 0
+  },
+  "below_+1.0m": {
+   "n": 2,
+   "fraction": 0.0114,
+   "post_hoc_under_half_ign_building_points": 0,
+   "post_hoc_those_next_to_water": 0
+  },
+  "foot_median_m": 5.65
+ },
+ "post_hoc_cross": {
+  "mine_buildings_ign_ground": {
+   "buildings": 286,
+   "below_+0.5m": {
+    "n": 37,
+    "fraction": 0.1294,
+    "post_hoc_under_half_ign_building_points": 37,
+    "post_hoc_those_next_to_water": 10
+   },
+   "below_+1.0m": {
+    "n": 45,
+    "fraction": 0.1573,
+    "post_hoc_under_half_ign_building_points": 44,
+    "post_hoc_those_next_to_water": 13
+   },
+   "foot_median_m": 1.99
+  },
+  "ign_buildings_mine_ground": {
+   "buildings": 175,
+   "below_+0.5m": {
+    "n": 2,
+    "fraction": 0.0114,
+    "post_hoc_under_half_ign_building_points": 0,
+    "post_hoc_those_next_to_water": 0
+   },
+   "below_+1.0m": {
+    "n": 2,
+    "fraction": 0.0114,
+    "post_hoc_under_half_ign_building_points": 0,
+    "post_hoc_those_next_to_water": 0
+   },
+   "foot_median_m": 5.65
+  }
+ },
+ "limit": "Static exposure to a water level. Waves, dikes and drainage are not modelled."
+}

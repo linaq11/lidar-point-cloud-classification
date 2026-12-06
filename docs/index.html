@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sète, Point by Point</title>
+<meta name="description" content="22.5 million airborne lidar points over Sète classified by an open pipeline, compared with IGN's classification, and used to ask which buildings stand on ground the sea could reach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<style>
+:root{
+  --bg:#060c14; --glass:rgba(9,17,28,.70); --glass-strong:rgba(8,15,25,.86); --line:rgba(200,222,240,.12);
+  --ink:#e9f0f6; --muted:#9fb1c2; --faint:#6f8396; --gold1:#f4dc9c; --gold2:#c99440;
+  --water:#39b6ff; --dry:#8d9aa8; --diff:#ff5fa2;
+  --c0:#c8b089; --c1:#e2725b; --c2:#5fbf7a; --c3:#6fa8dc; --c4:#969ca6;
+  --chip:rgba(255,255,255,.04); --grid:rgba(200,222,240,.10); --shadow:0 18px 50px rgba(0,0,0,.4);
+  --on:rgba(244,220,156,.13); --on-line:rgba(244,220,156,.55); --attrib:rgba(6,12,20,.72);
+  --display:"Bricolage Grotesque","Manrope",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif;
+}
+:root[data-theme="light"]{
+  --bg:#dde8f0; --glass:rgba(236,243,248,.78); --glass-strong:rgba(230,239,246,.9); --line:rgba(20,48,76,.15);
+  --ink:#0d1f30; --muted:#3b5268; --faint:#5e7488; --gold1:#a8740f; --gold2:#7a500f;
+  --water:#0b84c9; --dry:#6b7886; --diff:#d6247a;
+  --chip:rgba(255,255,255,.5); --grid:rgba(13,31,48,.12); --shadow:0 18px 50px rgba(20,40,70,.2);
+  --on:rgba(168,116,15,.13); --on-line:rgba(168,116,15,.55); --attrib:rgba(236,243,248,.85);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45}
+#map{position:fixed;inset:0}
+.ui{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-columns:minmax(340px,390px) 1fr minmax(320px,430px);gap:16px;padding:16px}
+.panel,.cloud{pointer-events:auto;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.panel{grid-column:1;overflow:auto;padding:18px 18px 14px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px)}
+.cloud{grid-column:3;align-self:end;padding:14px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;gap:8px;flex-wrap:wrap}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--chip)}
+.toggle button{font:600 12.5px var(--body);color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--on);color:var(--gold1);box-shadow:inset 0 0 0 1px var(--on-line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold1);outline-offset:2px}
+h1{font:800 32px/1.0 var(--display);letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font:700 16px var(--display);margin:0 0 4px}
+.sub{color:var(--gold2);font-weight:600;font-size:12.5px;margin-top:7px}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+.small{font-size:12.5px}
+.label{font-weight:700;font-size:12.5px;color:var(--faint);margin:0 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12.5px var(--body);color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{background:var(--on);border-color:var(--on-line);color:var(--gold1)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.keys{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:12px;margin-top:9px}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.flood{border:1px solid var(--line);border-radius:14px;padding:13px 12px 12px;background:linear-gradient(180deg,rgba(57,182,255,.10),transparent 70%),var(--glass-strong)}
+.level{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 6px}
+.level b{font:800 34px/1 var(--display);color:var(--water);font-variant-numeric:tabular-nums}
+.level span{color:var(--faint);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--water);margin:4px 0 2px}
+.ticks{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{border-top:1px solid var(--line);padding-top:8px}
+.stat b{display:block;font:800 26px/1.05 var(--display);color:var(--gold1);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12.5px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--glass-strong)}
+.note{margin:8px 0 0;color:var(--ink);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:8px}
+th,td{text-align:right;padding:4px 2px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--faint);font-weight:600}
+svg text{fill:var(--muted);font:11px var(--body)}
+.credits{color:var(--faint);font-size:11px;margin:0}
+.credits a{color:var(--muted)}
+#deck{position:relative;height:340px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(120,180,255,.07),transparent 70%)}
+.cloud .hint{color:var(--faint);font-size:12.5px;margin:0}
+.maplibregl-popup-content{background:var(--glass-strong);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:12.5px var(--body);backdrop-filter:blur(10px);line-height:1.5}
+.maplibregl-popup-tip{display:none}
+.maplibregl-ctrl-attrib{background:var(--attrib)!important;color:var(--muted)}
+.maplibregl-ctrl-attrib a{color:var(--muted)!important}
+@media (max-width:900px){
+  .ui{display:flex;flex-direction:column;justify-content:flex-end;padding:0;gap:0}
+  .scroller{pointer-events:auto;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
+  .panel,.cloud{max-height:none;border-radius:16px;flex-shrink:0}
+  #deck{height:260px}
+}
+@media (min-width:901px){.scroller{display:contents}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="map" role="img" aria-label="Map of central Sète with classified lidar and buildings"></div>
+<div class="ui"><div class="scroller">
+<aside class="panel">
+  <div class="top">
+    <div class="toggle" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">English</button><button data-lang="es" aria-pressed="false">Español</button>
+    </div>
+    <div class="toggle" role="group" aria-label="Theme">
+      <button data-theme-btn="dark" aria-pressed="true" data-i18n="dark">Dark</button><button data-theme-btn="light" aria-pressed="false" data-i18n="light">Light</button>
+    </div>
+  </div>
+  <div>
+    <h1 data-i18n="title">Sète, point by point</h1>
+    <div class="sub" data-i18n="sub">Airborne lidar, IGN LiDAR HD, Occitanie, France</div>
+  </div>
+  <p class="lede" id="lede"></p>
+  <div>
+    <p class="label" data-i18n="mapL">Colour the city by</p>
+    <div class="chips" id="modes">
+      <button class="chip" data-mode="mine" aria-pressed="true" data-i18n="mine">My classes</button>
+      <button class="chip" data-mode="ign" aria-pressed="false" data-i18n="ign">IGN classes</button>
+      <button class="chip" data-mode="diff" aria-pressed="false" data-i18n="diff">Where they differ</button>
+      <button class="chip" data-mode="none" aria-pressed="false" data-i18n="photo">Satellite only</button>
+    </div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <section class="flood" aria-labelledby="fTitle">
+    <h2 id="fTitle" data-i18n="fTitle">Raise the water</h2>
+    <p class="lede small" data-i18n="fLede">Buildings turn blue when the ground at their foot sits below the water level. Heights are metres above IGN69, close to mean sea level on this coast.</p>
+    <div class="level"><b id="lvl">+0.5 m</b><span data-i18n="ign69">above IGN69</span></div>
+    <input type="range" id="slider" min="0" max="2" step="0.1" value="0.5" aria-labelledby="fTitle">
+    <div class="ticks"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0 m</span></div>
+    <p class="label" style="margin-top:12px" data-i18n="whose">Buildings drawn from</p>
+    <div class="toggle" role="group" aria-label="Buildings">
+      <button data-bld="mine" aria-pressed="true" data-i18n="bMine">My classification</button><button data-bld="ign" aria-pressed="false" data-i18n="bIgn">IGN's</button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <div class="card">
+    <h2 data-i18n="bTitle">Why the two answers differ</h2>
+    <p class="note" id="boats"></p>
+  </div>
+  <div class="card">
+    <h2 data-i18n="aTitle">How close to IGN</h2>
+    <p class="lede small" data-i18n="aLede">Agreement with IGN's classification on 50 held-out cells of 100 by 100 m. Dots are F1 with a 95 % interval; the gold tick is the target set before computing.</p>
+    <svg id="f1" viewBox="0 0 330 132" width="100%" role="img" aria-labelledby="f1T"><title id="f1T">F1 by class</title></svg>
+    <table id="tbl"></table>
+    <p class="note" id="verdict"></p>
+  </div>
+  <p class="credits" id="credits"></p>
+</aside>
+<section class="cloud" aria-labelledby="cloudTitle">
+  <h2 id="cloudTitle" style="margin:0"></h2>
+  <div id="deck"></div>
+  <p class="hint" id="cloudHint"></p>
+</section>
+</div></div>
+<script>
+const T = {
+ en:{dark:"Dark",light:"Light",title:"Sète, point by point",sub:"Airborne lidar, IGN LiDAR HD, Occitanie, France",
+  lede:"{r} million laser returns over one square kilometre of Sète, sorted into ground, buildings and vegetation by an open pipeline, checked against the French mapping agency's own classification, and used to ask which buildings stand on ground the sea could reach.",
+  mapL:"Colour the city by",mine:"My classes",ign:"IGN classes",diff:"Where they differ",photo:"Satellite only",
+  k0:"Ground",k1:"Building",k2:"Vegetation",k3:"Water and other",k4:"Noise",kd:"Classes differ",
+  fTitle:"Raise the water",fLede:"A building rises in blue on the map when the ground at its foot sits below the water level. Heights are metres above IGN69, close to mean sea level on this coast. Click a footprint for its numbers.",
+  ign69:"above IGN69",whose:"Buildings drawn from",bMine:"My classification",bIgn:"IGN's",
+  sMine:"of my {n} buildings below this level",sIgn:"of IGN's {n} buildings below this level",
+  bTitle:"Why the two answers differ",
+  boats:"Below +1.0 m my classification finds {m} buildings and IGN's finds {i}. Of my {m}, {b} are objects IGN leaves unclassified. {w} of them stand next to water in the canals and the port, most likely moored boats; the other {l} stand on low ground on land and are not identified here. My model calls all of them buildings. Swapping only the ground models moves the answer by a few points; swapping who draws the buildings moves it more than tenfold.",
+  aTitle:"How close to IGN",aLede:"Agreement with IGN's classification on 50 held-out cells of 100 by 100 m. Dots are F1 with a 95 % interval; the gold tick is the target set before computing.",
+  cls:"Class",f1:"F1",ci:"95 % interval",tgt:"Target",shuf:"Shuffled labels",
+  g:"Ground",b:"Building",v:"Vegetation",
+  verdict:"Buildings meet the target. Ground falls short because my model, like most ground filters, calls the water ground. Vegetation falls short on the line between trees and roofs. With shuffled training labels the building score only drops to {s}, so most of it comes from the ground filter, not from the random forest.",
+  cloudT:"Point cloud at the town hall, {s} by {s} m",
+  cloudH:"{n} returns, coloured like the map, with the water plane at the chosen level. Drag to rotate, scroll to zoom.",
+  pop:"Ground at foot <b>{f} m</b><br>Roof <b>{r} m</b> above it<br>Footprint {a} m²<br>IGN calls {s} % of its points building",
+  credits:"Lidar: IGN LiDAR HD, tile 0756_6257, flown 27 and 28 May 2021, Licence Ouverte 2.0. Basemap: Esri World Imagery. <a href=\"https://github.com/linaq11/lidar-point-cloud-classification\">Code and method</a>, Lina María Quintero Fonseca."},
+ es:{dark:"Oscuro",light:"Claro",title:"Sète, punto por punto",sub:"Lidar aéreo, IGN LiDAR HD, Occitania, Francia",
+  lede:"{r} millones de retornos láser sobre un kilómetro cuadrado de Sète, separados en suelo, edificios y vegetación con un flujo abierto, comparados con la clasificación de la agencia cartográfica francesa y usados para preguntar qué edificios se apoyan en suelo que el mar podría alcanzar.",
+  mapL:"Colorear la ciudad por",mine:"Mis clases",ign:"Clases de IGN",diff:"Donde difieren",photo:"Solo satélite",
+  k0:"Suelo",k1:"Edificio",k2:"Vegetación",k3:"Agua y otros",k4:"Ruido",kd:"Clases distintas",
+  fTitle:"Sube el agua",fLede:"Un edificio se levanta en azul sobre el mapa cuando el suelo a su pie queda bajo el nivel del agua. Las alturas son metros sobre IGN69, cerca del nivel medio del mar en esta costa. Haz clic en una huella para ver sus cifras.",
+  ign69:"sobre IGN69",whose:"Edificios tomados de",bMine:"Mi clasificación",bIgn:"La de IGN",
+  sMine:"de mis {n} edificios bajo este nivel",sIgn:"de los {n} edificios de IGN bajo este nivel",
+  bTitle:"Por qué difieren las dos respuestas",
+  boats:"Bajo +1,0 m mi clasificación encuentra {m} edificios y la de IGN {i}. De mis {m}, {b} son objetos que IGN deja sin clasificar. {w} están junto al agua en los canales y el puerto, muy probablemente barcos amarrados; los otros {l} están en suelo bajo en tierra y aquí no se identifican. Mi modelo los llama edificios a todos. Intercambiar solo los modelos de suelo mueve la respuesta unos pocos puntos; intercambiar quién dibuja los edificios la mueve más de diez veces.",
+  aTitle:"Qué tan cerca de IGN",aLede:"Acuerdo con la clasificación de IGN en 50 celdas reservadas de 100 por 100 m. Los puntos son F1 con intervalo del 95 %; la marca dorada es la meta fijada antes de calcular.",
+  cls:"Clase",f1:"F1",ci:"Intervalo 95 %",tgt:"Meta",shuf:"Etiquetas barajadas",
+  g:"Suelo",b:"Edificio",v:"Vegetación",
+  verdict:"Los edificios cumplen la meta. El suelo no, porque mi modelo, como la mayoría de los filtros de suelo, llama suelo al agua. La vegetación tampoco, por la frontera entre árboles y techos. Con etiquetas de entrenamiento barajadas el puntaje de edificio solo baja a {s}, así que casi todo viene del filtro de suelo, no del bosque aleatorio.",
+  cloudT:"Nube de puntos en la alcaldía, {s} por {s} m",
+  cloudH:"{n} retornos, coloreados como el mapa, con el plano de agua en el nivel elegido. Arrastra para girar, rueda para acercar.",
+  pop:"Suelo al pie <b>{f} m</b><br>Techo <b>{r} m</b> por encima<br>Huella {a} m²<br>IGN llama edificio al {s} % de sus puntos",
+  credits:"Lidar: IGN LiDAR HD, tesela 0756_6257, volada el 27 y 28 de mayo de 2021, Licence Ouverte 2.0. Mapa base: Esri World Imagery. <a href=\"https://github.com/linaq11/lidar-point-cloud-classification\">Código y método</a>, Lina María Quintero Fonseca."}
+};
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = store.get("sete-lang") || "en", theme = store.get("sete-theme") || "dark";
+let mode = "mine", bld = "mine", level = 0.5, S = null, B = {}, map, deckgl, cloud = null;
+const loc = () => lang === "es" ? "es-CO" : "en-US";
+const num = (v, d = 1) => new Intl.NumberFormat(loc(), {minimumFractionDigits:d, maximumFractionDigits:d}).format(v).replace("-", "−");
+const t = (k, p = {}) => T[lang][k].replace(/\{(\w+)\}/g, (_, x) => p[x] ?? "");
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hexRgb = h => {const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]};
+document.documentElement.setAttribute("data-theme", theme);
+
+function keys(){
+  const el = document.getElementById("keys");
+  if (mode === "none") { el.innerHTML = ""; return; }
+  if (mode === "diff") { el.innerHTML = `<span><i class="dot" style="background:var(--diff)"></i>${t("kd")}</span>`; return; }
+  const list = mode === "mine" ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
+  el.innerHTML = list.map(i => `<span><i class="dot" style="background:var(--c${i})"></i>${t("k" + i)}</span>`).join("");
+}
+
+function stats(){
+  if (!B.mine || !B.ign) return;
+  const below = fc => fc.features.filter(f => f.properties.foot_m < level).length;
+  const pct = (a, n) => num(100 * a / n, 1);
+  const m = below(B.mine), i = below(B.ign), nm = B.mine.features.length, ni = B.ign.features.length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${pct(m, nm)} %</b><span>${t("sMine", {n: nm})}</span></div>` +
+    `<div class="stat"><b>${pct(i, ni)} %</b><span>${t("sIgn", {n: ni})}</span></div>`;
+  document.getElementById("lvl").textContent = "+" + num(level, 1) + " m";
+}
+
+function f1Chart(){
+  const W = 330, H = 132, m = {l:78, r:12, t:8, b:24}, lo = 0.5, hi = 1;
+  const X = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  const rows = [["ground", "g", 0], ["building", "b", 1], ["vegetation", "v", 2]], rh = (H - m.t - m.b) / rows.length;
+  let s = `<title id="f1T">F1</title>`;
+  for (const v of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--grid)"/><text x="${X(v)}" y="${H - 8}" text-anchor="middle">${num(v, 1)}</text>`;
+  rows.forEach(([k, lab, c], j) => {
+    const y = m.t + rh * (j + .5), ci = S.f1_ci95[k], f = S.f1[k], th = S.thresholds[k];
+    s += `<text x="${m.l - 10}" y="${y + 4}" text-anchor="end">${t(lab)}</text>`;
+    s += `<line x1="${X(th)}" x2="${X(th)}" y1="${y - 11}" y2="${y + 11}" stroke="var(--gold1)" stroke-width="2.5"/>`;
+    s += `<line x1="${X(ci[0])}" x2="${X(ci[1])}" y1="${y}" y2="${y}" stroke="var(--c${c})" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    s += `<circle cx="${X(f)}" cy="${y}" r="5.5" fill="var(--c${c})" stroke="var(--bg)" stroke-width="1.5"/>`;
+  });
+  document.getElementById("f1").innerHTML = s;
+}
+
+function renderText(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeBtn === theme));
+  document.querySelectorAll(".ticks span").forEach((e, i) => e.textContent = i === 4 ? num(2, 1) + " m" : i === 0 ? "0" : num(i * .5, 1));
+  keys();
+  if (!S) return;
+  document.getElementById("lede").textContent = t("lede", {r: num(S.points / 1e6, 1)});
+  const F = S.flood.mine["below_+1.0m"], b = F.post_hoc_under_half_ign_building_points, w = F.post_hoc_those_next_to_water;
+  document.getElementById("boats").textContent = t("boats", {m: F.n, i: S.flood.ign["below_+1.0m"].n, b, w, l: b - w});
+  f1Chart();
+  document.getElementById("tbl").innerHTML = `<tr><th>${t("cls")}</th><th>${t("f1")}</th><th>${t("ci")}</th><th>${t("tgt")}</th><th>${t("shuf")}</th></tr>` +
+    [["ground", "g"], ["building", "b"], ["vegetation", "v"]].map(([k, lab]) =>
+      `<tr><td>${t(lab)}</td><td>${num(S.f1[k], 2)}</td><td>${num(S.f1_ci95[k][0], 2)} – ${num(S.f1_ci95[k][1], 2)}</td><td>${num(S.thresholds[k], 2)}</td><td>${num(S.shuffled_f1[k], 2)}</td></tr>`).join("");
+  document.getElementById("verdict").textContent = t("verdict", {s: num(S.shuffled_f1.building, 2)});
+  document.getElementById("credits").innerHTML = t("credits");
+  document.getElementById("cloudTitle").textContent = t("cloudT", {s: S.cloud.side_m});
+  document.getElementById("cloudHint").textContent = t("cloudH", {n: S.cloud.points.toLocaleString(loc())});
+  stats();
+}
+
+function paintBuildings(){
+  if (!map || !map.getLayer("bld")) return;
+  map.setFilter("bld", ["<", ["get", "foot_m"], level]);
+  map.setPaintProperty("bld", "fill-extrusion-color", css("--water"));
+  map.setPaintProperty("bld-line", "line-color", css("--ink"));
+}
+function setMode(m){
+  mode = m;
+  document.querySelectorAll("[data-mode]").forEach(e => e.setAttribute("aria-pressed", e.dataset.mode === m));
+  if (map && map.getLayer("r-mine")) for (const k of ["mine", "ign", "diff"]) map.setLayoutProperty("r-" + k, "visibility", k === m ? "visible" : "none");
+  keys(); cloudLayers();
+}
+function setBld(b){
+  bld = b;
+  document.querySelectorAll("[data-bld]").forEach(e => e.setAttribute("aria-pressed", e.dataset.bld === b));
+  if (map && map.getSource("bld")) map.getSource("bld").setData(B[b]);
+}
+
+function buildMap(){
+  const c = S.corners, lons = c.map(p => p[0]), lats = c.map(p => p[1]), wide = innerWidth > 900;
+  map = new maplibregl.Map({container:"map", attributionControl:{compact:true}, maxPitch:70,
+    style:{version:8, sources:{esri:{type:"raster", tileSize:256, maxzoom:19,
+      tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+      attribution:"Imagery: Esri, Maxar, Earthstar Geographics"}}, layers:[{id:"esri", type:"raster", source:"esri"}]},
+    bounds:[[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+    fitBoundsOptions:{padding:{left: wide ? 420 : 20, right: wide ? 470 : 20, top:40, bottom: wide ? 40 : innerHeight * .55}},
+    pitch:52, bearing:-24});
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), "top-right");
+  map.once("style.load", () => {
+    for (const k of ["mine", "ign", "diff"]) {
+      map.addSource("r-" + k, {type:"image", url:`data/${k}.png`, coordinates:c});
+      map.addLayer({id:"r-" + k, type:"raster", source:"r-" + k, layout:{visibility: k === mode ? "visible" : "none"},
+        paint:{"raster-opacity": k === "diff" ? 1 : .82, "raster-fade-duration":0, "raster-resampling":"nearest"}});
+    }
+    map.addSource("bld", {type:"geojson", data:B[bld]});
+    map.addLayer({id:"bld-fill", type:"fill", source:"bld", paint:{"fill-color":"rgba(0,0,0,0)"}});
+    map.addLayer({id:"bld-line", type:"line", source:"bld", paint:{"line-width":.8, "line-opacity":.55}});
+    map.addLayer({id:"bld", type:"fill-extrusion", source:"bld",
+      paint:{"fill-extrusion-height":["max", ["get", "roof_m"], 1], "fill-extrusion-base":0, "fill-extrusion-opacity":.92}});
+    paintBuildings();
+    map.on("click", "bld-fill", e => {
+      const p = e.features[0].properties;
+      new maplibregl.Popup({closeButton:false}).setLngLat(e.lngLat)
+        .setHTML(t("pop", {f:(p.foot_m >= 0 ? "+" : "") + num(p.foot_m, 2), r:num(p.roof_m, 1), a:p.area_m2, s:num(100 * p.ign_building_share, 0)})).addTo(map);
+    });
+    map.on("mouseenter", "bld-fill", () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", "bld-fill", () => map.getCanvas().style.cursor = "");
+  });
+}
+
+function cloudColors(){
+  const n = cloud.n, col = new Uint8Array(n * 4), pal = S.cloud.colors, dim = [70, 82, 96], d = hexRgb("#ff5fa2");
+  for (let i = 0; i < n; i++) {
+    const a = cloud.mine[i], b = cloud.ign[i];
+    let c;
+    if (mode === "ign") c = b === 255 ? dim : pal[b];
+    else if (mode === "diff") c = (b !== 255 && a !== b) ? d : dim;
+    else if (mode === "none") c = [210, 220, 230];
+    else c = pal[a];
+    col[i * 4] = c[0]; col[i * 4 + 1] = c[1]; col[i * 4 + 2] = c[2]; col[i * 4 + 3] = 255;
+  }
+  return col;
+}
+function cloudLayers(){
+  if (!deckgl) return;
+  const s = S.cloud.side_m;
+  deckgl.setProps({layers:[
+    new deck.PointCloudLayer({id:"cloud-" + mode, coordinateSystem:deck.COORDINATE_SYSTEM.CARTESIAN, pointSize:1.3, sizeUnits:"pixels",
+      data:{length:cloud.n, attributes:{getPosition:{value:cloud.pos, size:3}, getColor:{value:cloudColors(), size:4, normalized:true}}}}),
+    new deck.SolidPolygonLayer({id:"water", coordinateSystem:deck.COORDINATE_SYSTEM.CARTESIAN,
+      data:[{p:[[0, 0, level], [s, 0, level], [s, s, level], [0, s, level]]}], getPolygon:d => d.p,
+      getFillColor:[57, 182, 255, 105], updateTriggers:{getPolygon:level}})]});
+}
+function buildCloud(buf){
+  const n = S.cloud.points, xs = new Uint16Array(buf, 0, n), ys = new Uint16Array(buf, 2 * n, n), zs = new Int16Array(buf, 4 * n, n);
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = xs[i] / 100; pos[i * 3 + 1] = ys[i] / 100; pos[i * 3 + 2] = zs[i] / 100; }
+  cloud = {n, pos, mine:new Uint8Array(buf, 6 * n, n), ign:new Uint8Array(buf, 7 * n, n)};
+  const side = S.cloud.side_m, el = document.getElementById("deck");
+  const fit = () => Math.log2(Math.max(el.clientWidth, 260) / side * 0.75);
+  let touched = false;
+  const view = {target:[side / 2, side / 2, 8], rotationX:38, rotationOrbit:-30, zoom:fit(), minZoom:-3, maxZoom:5};
+  new ResizeObserver(() => { if (!touched && deckgl) deckgl.setProps({initialViewState:{...view, zoom:fit()}}); }).observe(el);
+  deckgl = new deck.Deck({parent:el, width:"100%", height:"100%", views:new deck.OrbitView({orbitAxis:"Z", fovy:45}),
+    initialViewState:view, controller:true, onInteractionStateChange:s => { if (s.isDragging || s.isZooming) touched = true; }});
+  cloudLayers();
+}
+
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("sete-lang", lang); renderText(); });
+document.querySelectorAll("[data-theme-btn]").forEach(b => b.onclick = () => { theme = b.dataset.themeBtn; store.set("sete-theme", theme);
+  document.documentElement.setAttribute("data-theme", theme); renderText(); paintBuildings(); });
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll("[data-bld]").forEach(b => b.onclick = () => setBld(b.dataset.bld));
+document.getElementById("slider").addEventListener("input", e => { level = +e.target.value; stats(); paintBuildings(); cloudLayers(); });
+
+Promise.all(["summary.json", "buildings_mine.geojson", "buildings_ign.geojson"].map(f => fetch("data/" + f).then(r => r.json())))
+  .then(([s, bm, bi]) => {
+    S = s; B = {mine:bm, ign:bi}; renderText(); buildMap();
+    fetch("data/cloud.bin").then(r => r.arrayBuffer()).then(buildCloud);
+  });
+renderText();
+</script>
+</body>
+</html>

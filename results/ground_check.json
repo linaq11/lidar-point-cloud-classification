@@ -1,0 +1,67 @@
+{
+  "neighbour": {
+    "side": "north",
+    "tile": "0756-6258",
+    "process": "ST_AUTO_MANUEL",
+    "building_share": 0.1891,
+    "vegetation_share": 0.0748,
+    "passes": true,
+    "file": "LHD_FXX_0756_6258_PTS_LAMB93_IGN69.copc.laz"
+  },
+  "tried": [
+    {
+      "side": "north",
+      "tile": "0756-6258",
+      "process": "ST_AUTO_MANUEL",
+      "building_share": 0.1891,
+      "vegetation_share": 0.0748,
+      "passes": true,
+      "file": "LHD_FXX_0756_6258_PTS_LAMB93_IGN69.copc.laz"
+    }
+  ],
+  "points_used": 24256704,
+  "noise_points": 476917,
+  "ground_f1": 0.8078,
+  "precision": 0.6897,
+  "recall": 0.9748,
+  "ign_ground_missed_not_candidate": 26913,
+  "ign_ground_missed_candidate": 291955,
+  "by_ign_class": {
+    "1": {
+      "points": 1252493,
+      "called_ground": 257077
+    },
+    "2": {
+      "points": 12658151,
+      "called_ground": 12339283
+    },
+    "3": {
+      "points": 663981,
+      "called_ground": 615492
+    },
+    "4": {
+      "points": 371824,
+      "called_ground": 68680
+    },
+    "5": {
+      "points": 777723,
+      "called_ground": 2758
+    },
+    "6": {
+      "points": 4587355,
+      "called_ground": 943412
+    },
+    "9": {
+      "points": 3811523,
+      "called_ground": 3648287
+    },
+    "17": {
+      "points": 71876,
+      "called_ground": 15209
+    },
+    "64": {
+      "points": 61778,
+      "called_ground": 229
+    }
+  }
+}

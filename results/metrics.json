@@ -1,0 +1,213 @@
+{
+  "block": "0756-6257",
+  "points_used": 22519415,
+  "noise_points": 509920,
+  "ground_points": 8937905,
+  "train_cells": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    10,
+    17,
+    18,
+    21,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    33,
+    37,
+    38,
+    39,
+    40,
+    42,
+    45,
+    46,
+    50,
+    51,
+    52,
+    56,
+    57,
+    59,
+    61,
+    63,
+    68,
+    70,
+    71,
+    76,
+    78,
+    79,
+    80,
+    81,
+    84,
+    86,
+    89,
+    91,
+    92,
+    94,
+    95,
+    97,
+    99
+  ],
+  "test_cells": [
+    6,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    19,
+    20,
+    22,
+    23,
+    30,
+    31,
+    32,
+    34,
+    35,
+    36,
+    41,
+    43,
+    44,
+    47,
+    48,
+    49,
+    53,
+    54,
+    55,
+    58,
+    60,
+    62,
+    64,
+    65,
+    66,
+    67,
+    69,
+    72,
+    73,
+    74,
+    75,
+    77,
+    82,
+    83,
+    85,
+    87,
+    88,
+    90,
+    93,
+    96,
+    98
+  ],
+  "training_points": 1000000,
+  "evaluated_points": 10673876,
+  "left_out_ign_67": 0,
+  "confusion_rows_mine_cols_agency": {
+    "rows": [
+      "ground",
+      "building",
+      "vegetation",
+      "other",
+      "noise"
+    ],
+    "cols": [
+      "ground",
+      "building",
+      "vegetation",
+      "other"
+    ],
+    "matrix": [
+      [
+        2957423,
+        261149,
+        99832,
+        777157
+      ],
+      [
+        5903,
+        4903802,
+        223535,
+        95923
+      ],
+      [
+        838,
+        226474,
+        467626,
+        45958
+      ],
+      [
+        4883,
+        46007,
+        47920,
+        249452
+      ],
+      [
+        8175,
+        170022,
+        41500,
+        40297
+      ]
+    ]
+  },
+  "f1": {
+    "ground": 0.8363,
+    "building": 0.905,
+    "vegetation": 0.5768,
+    "other": 0.3204
+  },
+  "f1_ci95": {
+    "ground": [
+      0.7763,
+      0.8847
+    ],
+    "building": [
+      0.8905,
+      0.9178
+    ],
+    "vegetation": [
+      0.5147,
+      0.6244
+    ],
+    "other": [
+      0.2333,
+      0.4222
+    ]
+  },
+  "verdict": {
+    "ground": "below threshold 0.95",
+    "building": "meets threshold 0.85",
+    "vegetation": "below threshold 0.85"
+  },
+  "shuffled_labels": {
+    "f1": {
+      "ground": 0.8363,
+      "building": 0.8681,
+      "vegetation": 0.0001,
+      "other": 0.0
+    },
+    "chance_f1": {
+      "ground": 0.323,
+      "building": 0.5566,
+      "vegetation": 0.0001,
+      "other": 0.0
+    }
+  },
+  "feature_importance": {
+    "height_above_ground": 0.2648,
+    "planarity": 0.1109,
+    "linearity": 0.0863,
+    "scattering": 0.2622,
+    "verticality": 0.1351,
+    "return_number": 0.0073,
+    "number_of_returns": 0.0336,
+    "intensity": 0.0998
+  }
+}

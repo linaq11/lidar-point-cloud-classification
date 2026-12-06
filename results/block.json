@@ -1,0 +1,81 @@
+{
+  "rule": "PREREGISTRATION.md, Addendum 1",
+  "tried": [
+    {
+      "city": "Sète",
+      "town_hall_osm": "way/135808297",
+      "town_hall_l93": [
+        756390,
+        6256124
+      ],
+      "block_l93": [
+        756000,
+        6256000,
+        757000,
+        6257000
+      ],
+      "tile": "0756-6257",
+      "process": "ST_AUTO_MANUEL",
+      "acquisition": [
+        "2021-05-27Z",
+        "2021-05-28Z"
+      ],
+      "points_in_metadata": 22522287,
+      "file": "LHD_FXX_0756_6257_PTS_LAMB93_IGN69.copc.laz",
+      "class_counts": {
+        "1": 1189163,
+        "2": 6602782,
+        "3": 178547,
+        "4": 174627,
+        "5": 1619549,
+        "6": 11448290,
+        "9": 1195057,
+        "17": 99668,
+        "64": 11732,
+        "66": 1715
+      },
+      "total_points": 22521130,
+      "building_share": 0.5083,
+      "vegetation_share": 0.0876,
+      "passes": true
+    }
+  ],
+  "chosen": {
+    "city": "Sète",
+    "town_hall_osm": "way/135808297",
+    "town_hall_l93": [
+      756390,
+      6256124
+    ],
+    "block_l93": [
+      756000,
+      6256000,
+      757000,
+      6257000
+    ],
+    "tile": "0756-6257",
+    "process": "ST_AUTO_MANUEL",
+    "acquisition": [
+      "2021-05-27Z",
+      "2021-05-28Z"
+    ],
+    "points_in_metadata": 22522287,
+    "file": "LHD_FXX_0756_6257_PTS_LAMB93_IGN69.copc.laz",
+    "class_counts": {
+      "1": 1189163,
+      "2": 6602782,
+      "3": 178547,
+      "4": 174627,
+      "5": 1619549,
+      "6": 11448290,
+      "9": 1195057,
+      "17": 99668,
+      "64": 11732,
+      "66": 1715
+    },
+    "total_points": 22521130,
+    "building_share": 0.5083,
+    "vegetation_share": 0.0876,
+    "passes": true
+  }
+}
